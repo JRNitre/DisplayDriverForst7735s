@@ -1,3 +1,3 @@
 # DisplayDriverForst7735s
 
-ST7735s显示芯片驱动代码
+st7735s 驱动库
