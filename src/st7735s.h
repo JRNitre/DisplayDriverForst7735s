@@ -38,4 +38,13 @@
 
 /* FUNCTION */
 void st7735sInit(void);
+
+
+
+
+
+
+
+void st7735s_write_address(uint8_t xStart, uint8_t xEnd, uint8_t yStart, uint8_t yEnd);
+void st7735s_drawPoint(uint16_t color);
 #endif //ST7735S_H

@@ -51,7 +51,7 @@ void st7735s_sendData(uint8_t data) {
 void st7735s_sendu16Data(uint16_t data) {
     // 将 16bit 数据拆分为两个 8bit 数据用于发送
     uint8_t dataH = (uint8_t)(data >> 8);
-    uint8_t dataL = (uint8_t)(data * 0xFF);
+    uint8_t dataL = (uint8_t)(data & 0xFF);
 
 
     ST7735S_NSS_L;  // 拉低片选 - 开始通讯
@@ -79,6 +79,10 @@ void st7735s_write_address(uint8_t xStart, uint8_t xEnd, uint8_t yStart, uint8_t
     st7735s_sendCommand(0x2C);
 }
 
+void st7735s_drawPoint(uint16_t color) {
+    st7735s_sendu16Data(color);
+}
+
 // TODO 博客写到这再改
 /*
  * @brief 	屏幕填充颜色
@@ -98,31 +102,30 @@ void st7735s_RefreshAll(uint16_t rgb) {
 void st7735sInit(void) {
     //------------------------------------发送复位信号----------------------------------------------//
     st7735s_sendResetSignal();
-    //------------------------------------退出睡眠模式----------------------------------------------//
+
+    /* 退出睡眠模式 */
     st7735s_sendCommand(0x11);
     HAL_Delay(120);
-    //------------------------------------ST7735S 帧率设置-----------------------------------------//
-    st7735s_sendCommand(0xB1); // 帧率控制
+
+    /* Frame Rate Control - 帧率控制 */
+    st7735s_sendCommand(0xB1);  // Frame Rate Control - In normal Mode/Full colors
     st7735s_sendData(0x05);
     st7735s_sendData(0x3C);
     st7735s_sendData(0x3C);
 
-    st7735s_sendCommand(0xB2); // 帧率控制（部分模式）
+    st7735s_sendCommand(0xB2);  // Frame Rate Control - In Idle mode/8 - colors
     st7735s_sendData(0x05);
     st7735s_sendData(0x3C);
     st7735s_sendData(0x3C);
 
-    st7735s_sendCommand(0xB3); // 帧率控制（Idle 模式）
+    st7735s_sendCommand(0xB3);  // Frame Rate Control - In Partial mdoe/full colors
     st7735s_sendData(0x05);
     st7735s_sendData(0x3C);
     st7735s_sendData(0x3C);
 
-    st7735s_sendCommand(0xB4); // 点反转
-    st7735s_sendData(0x03);
-
-    st7735s_sendCommand(0xB0);
+    /* Display Inversion Control - 显示反转控制 */
+    st7735s_sendCommand(0xB4);
     st7735s_sendData(0x00);
-    st7735s_sendData(0x18);
 
     /* Power Contrl - 电源配置 */
     st7735s_sendCommand(0xC0);  // Power Control 1
@@ -133,75 +136,70 @@ void st7735sInit(void) {
     st7735s_sendCommand(0xC1);  // Power Control 2
     st7735s_sendData(0x69);
 
-    st7735s_sendCommand(0xC2);  // Power Control 2
-    st7735s_sendData(0x0D);
-    st7735s_sendData(0x00);
+    st7735s_sendCommand(0xC2);  // Power Control 3
+    st7735s_sendData(0x1B);
+    st7735s_sendData(0x40);
 
+    st7735s_sendCommand(0xC3);  // Power Control 4
+    st7735s_sendData(0x1B);
+    st7735s_sendData(0x40);
 
+    st7735s_sendCommand(0xC4);  // Power Control 5
+    st7735s_sendData(0x1B);
+    st7735s_sendData(0x40);
 
-
-
-
-
-    st7735s_sendCommand(0xC3); // 电源控制 4
-    st7735s_sendData(0x8D);
-    st7735s_sendData(0x2A);
-
-    st7735s_sendCommand(0xC4); // 电源控制 5
-    st7735s_sendData(0x8D);
-    st7735s_sendData(0xEE);
+    st7735s_sendCommand(0xC5);  // VCOM Voltage
+    st7735s_sendData(0x1F);
 
     /* Memory Data Access Control - 显存数据访问方式 */
     st7735s_sendCommand(0x36);
-    st7735s_sendData(0x00);
+    // st7735s_sendData(0x00); // 无翻转
+    st7735s_sendData(0xC0); // 上下左右翻转
 
-    //------------------------------------结束电源序列---------------------------------------------//
-    st7735s_sendCommand(0xC5); // VCOM 设置
-    st7735s_sendData(0x1A);
+    /* Gamma Correction Characteristics Setting - Gamma 矫正设置 */
+    st7735s_sendCommand(0xE0);  // 正极性 Gamma 校正
+    st7735s_sendData(0x20);     // VRF0P = 0x20
+    st7735s_sendData(0x00);     // SELV0P = 0x00
+    st7735s_sendData(0x02);     // SELV1P = 0x02
+    st7735s_sendData(0x04);     // SELV2P = 0x04
+    st7735s_sendData(0x08);     // SELV3P = 0x08
+    st7735s_sendData(0x0E);     // SELV4P = 0x0E
+    st7735s_sendData(0x12);     // SELV5P = 0x12
+    st7735s_sendData(0x1A);     // SELV6P = 0x1A
+    st7735s_sendData(0x24);     // SELV7P = 0x24
+    st7735s_sendData(0x2A);     // SELV8P = 0x2A
+    st7735s_sendData(0x30);     // SELV9P = 0x30
+    st7735s_sendData(0x36);     // SELV10P = 0x36
+    st7735s_sendData(0x3C);     // SELV11P = 0x3C
+    st7735s_sendData(0x3F);     // SELV12P = 0x3F
+    st7735s_sendData(0x00);     // SELV13P = 0x00
+    st7735s_sendData(0x00);     // SELV14P = 0x00
 
-    //------------------------------------ST7735S Gamma 校正----------------------------------------//
-    st7735s_sendCommand(0xE0); // 正极性 Gamma 校正
-    st7735s_sendData(0x04);
-    st7735s_sendData(0x22);
-    st7735s_sendData(0x07);
-    st7735s_sendData(0x0A);
-    st7735s_sendData(0x2E);
-    st7735s_sendData(0x30);
-    st7735s_sendData(0x25);
-    st7735s_sendData(0x2A);
-    st7735s_sendData(0x28);
-    st7735s_sendData(0x26);
-    st7735s_sendData(0x2E);
-    st7735s_sendData(0x3A);
-    st7735s_sendData(0x00);
-    st7735s_sendData(0x01);
-    st7735s_sendData(0x03);
-    st7735s_sendData(0x13);
+    st7735s_sendCommand(0xE1);  // 负极性 Gamma 校正
+    st7735s_sendData(0x04);     // VRF0N
+    st7735s_sendData(0x16);     // SELV0N
+    st7735s_sendData(0x06);     // SELV1N
+    st7735s_sendData(0x0D);     // SELV2N
+    st7735s_sendData(0x2D);     // SELV3N
+    st7735s_sendData(0x26);     // SELV4N
+    st7735s_sendData(0x23);     // SELV5N
+    st7735s_sendData(0x27);     // SELV6N
+    st7735s_sendData(0x27);     // SELV7N
+    st7735s_sendData(0x25);     // SELV8N
+    st7735s_sendData(0x2D);     // SELV9N
+    st7735s_sendData(0x3B);     // SELV10N
+    st7735s_sendData(0x02);     // SELV11N
+    st7735s_sendData(0x03);     // SELV12N
+    st7735s_sendData(0x06);     // SELV13N
+    st7735s_sendData(0x13);     // SELV14N
 
-    st7735s_sendCommand(0xE1); // 负极性 Gamma 校正
-    st7735s_sendData(0x04);
-    st7735s_sendData(0x16);
-    st7735s_sendData(0x06);
-    st7735s_sendData(0x0D);
-    st7735s_sendData(0x2D);
-    st7735s_sendData(0x26);
-    st7735s_sendData(0x23);
-    st7735s_sendData(0x27);
-    st7735s_sendData(0x27);
-    st7735s_sendData(0x25);
-    st7735s_sendData(0x2D);
-    st7735s_sendData(0x3B);
-    st7735s_sendData(0x00);
-    st7735s_sendData(0x01);
-    st7735s_sendData(0x04);
-    st7735s_sendData(0x13);
-    //------------------------------------结束 Gamma 校正-------------------------------------------//
-
-    st7735s_sendCommand(0x3A); // 设置颜色格式为 16 位 RGB565 模式
+    /* Interface Pixel Format - 接口像素格式 */
+    st7735s_sendCommand(0x3A);
     st7735s_sendData(0x05);
 
-    st7735s_sendCommand(0x29); // 开启显示
+    /* Display ON - 开启显示*/
+    st7735s_sendCommand(0x29);
 
     // st7735s_RefreshAll(0xFFFF);
-    st7735s_RefreshAll(0x3A);
+    st7735s_RefreshAll(0x8426);
 }
