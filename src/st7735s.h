@@ -16,8 +16,8 @@
 #include "stm32f4xx_hal.h"
 
 /* 硬件操纵接口 */
-#define ST7735S_RES_H       HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, GPIO_PIN_RESET)
-#define ST7735S_RES_L       HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, GPIO_PIN_SET)
+#define ST7735S_RES_H       HAL_GPIO_WritePin(ST7735S_RES_GRP, ST7735S_RES_PIN, GPIO_PIN_RESET)
+#define ST7735S_RES_L       HAL_GPIO_WritePin(ST7735S_RES_GRP, ST7735S_RES_PIN, GPIO_PIN_SET)
 
 #define ST7735S_DC_H        HAL_GPIO_WritePin(ST7735S_DC_GRP, ST7735S_DC_PIN, GPIO_PIN_SET)
 #define ST7735S_DC_L        HAL_GPIO_WritePin(ST7735S_DC_GRP, ST7735S_DC_PIN, GPIO_PIN_RESET)
@@ -39,12 +39,8 @@
 /* FUNCTION */
 void st7735sInit(void);
 
-
-
-
-
-
-
-void st7735s_write_address(uint8_t xStart, uint8_t xEnd, uint8_t yStart, uint8_t yEnd);
-void st7735s_drawPoint(uint16_t color);
+/* 绘制函数 */
+void st7735s_RefreshAll(uint16_t rgb);                                     // 全屏填充颜色
+void st7735s_drawBlock(uint8_t x, uint8_t y, uint8_t len, uint16_t color); // 绘制一个正方形
+void st7735s_drawPoint(uint8_t x, uint8_t y, uint16_t color);              // 画点
 #endif //ST7735S_H

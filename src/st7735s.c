@@ -78,10 +78,7 @@ void st7735s_write_address(uint8_t xStart, uint8_t xEnd, uint8_t yStart, uint8_t
     st7735s_sendCommand(0x2C);
 }
 
-// 这个是留给 lvgl 的接口
-void st7735s_drawPoint(uint16_t color) {
-    st7735s_sendu16Data(color);
-}
+/* PUBLIC FUNCTION */
 
 /*
  * @brief 	屏幕填充颜色
@@ -107,12 +104,26 @@ void st7735s_RefreshAll(uint16_t rgb) {
  *
  * @return  void
 */
-// TODO 未经测试的函数
 void st7735s_drawBlock(uint8_t x, uint8_t y, uint8_t len, uint16_t color) {
-    st7735s_write_address(x, x + len, y, y + len);
-    for(uint8_t i = 0; i < len * 2; i++) {  // 正方形需要发送的数据量为边长 * 2
-        st7735s_sendu16Data(color);
+    st7735s_write_address(x, x + len - 1, y, y + len - 1);
+    for (int i = 0; i < len; i++) {
+        for (int j = 0; j < len; j++) {
+            st7735s_sendu16Data(color);
+        }
     }
+}
+
+/*
+ * @brief 	在指定坐标绘制一个点
+ * @param	uint8_t x       x 坐标
+ * @param	uint8_t y       y 坐标
+ * @param   uint16_t color  填充颜色
+ *
+ * @return  void
+*/
+void st7735s_drawPoint(uint8_t x, uint8_t y, uint16_t color) {
+    st7735s_write_address(x, x, y, y );
+    st7735s_sendu16Data(color);
 }
 
 void st7735sInit(void) {
@@ -216,6 +227,7 @@ void st7735sInit(void) {
     /* Display ON - 开启显示*/
     st7735s_sendCommand(0x29);
 
-    // st7735s_RefreshAll(0xFFFF);
-    st7735s_RefreshAll(0x8426);
+    st7735s_RefreshAll(0xFFFF);
+    // st7735s_RefreshAll(0x8426);
+
 }
